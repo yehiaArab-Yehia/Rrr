@@ -1,0 +1,132 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Watch Together</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#2a0f5c,#07040f 60%);color:#f4f0ff;font-family:Cairo,Tahoma,sans-serif}
+button,input{font:inherit;color:inherit;border-radius:14px;border:1px solid #7c3aed55;background:#140c2a;padding:11px 16px}button{cursor:pointer}.main{background:linear-gradient(120deg,#a855f7,#6d28d9);font-weight:700;box-shadow:0 0 24px #8b5cf688}
+.logo{font-size:clamp(34px,7vw,64px);font-weight:900;direction:ltr;margin:0}.logo b{color:#a855f7}
+.card{background:#110a24cc;border:1px solid #7c3aed44;border-radius:20px;padding:14px}
+#lobby{max-width:900px;margin:auto;text-align:center;padding:32px 16px}#lobby .card{max-width:420px;margin:24px auto;display:grid;gap:12px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+#room{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;max-width:1300px;margin:auto;padding:14px}[hidden]{display:none!important}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}.row input{flex:1;min-width:0}
+.cams{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.cam{position:relative;aspect-ratio:16/9;border:2px solid #3b82f6;border-radius:16px;overflow:hidden;background:#090516;cursor:zoom-in}.cam+.cam{border-color:#a855f7}.cam video{width:100%;height:100%;object-fit:cover}.cam span{position:absolute;bottom:6px;right:6px;background:#000a;border-radius:20px;padding:2px 12px;font-size:13px}.cam.big{grid-column:1/-1;order:-1}.cam.big video{object-fit:contain}
+#screen{aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden}#screen iframe{width:100%;height:100%}
+#seek{width:100%;accent-color:#a855f7;direction:ltr;padding:0}.off{opacity:.5}.red{background:#dc2626}
+aside{display:flex;flex-direction:column;gap:12px}#chat{height:340px;overflow:auto}.msg{background:#1c1238;border-radius:12px;padding:6px 10px;margin:6px 0;overflow-wrap:anywhere}.msg small{display:block;color:#b794f6}
+@media(max-width:800px){#room{grid-template-columns:1fr}}
+body{background:#0f0e13;color:#ececf1}
+button,input{border:1px solid #2e2c38;background:#1a1921;border-radius:8px}
+button:hover{border-color:#8b6cf0}:focus-visible{outline:2px solid #8b6cf0}
+.main{background:#7351d8;border-color:#7351d8;box-shadow:none}
+.logo b{color:#9b7df5}.card{background:#17161d;border-color:#292731;border-radius:12px}
+.cam,.cam+.cam{border:1px solid #2e2c38;border-radius:10px}#screen{border-radius:10px}
+#seek,aside input{accent-color:#8b6cf0}.msg{background:#22202b;border-radius:8px}.msg small{color:#aaa6b8}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.red{background:#c93a3a;border-color:#c93a3a}
+</style></head><body>
+<section id="lobby">
+<h1 class="logo">Watch <b>Together</b></h1><p>شاهد مع صديقك في نفس اللحظة</p>
+<div class="card"><input id="name" placeholder="اسمك" maxlength="20"><input id="code" placeholder="كود الغرفة (اتركه لغرفة جديدة)"><button class="main" id="join">دخول الغرفة</button></div>
+<div class="features"><div class="card">غرفة خاصة لشخصين</div><div class="card">مزامنة الفيديو</div><div class="card">صوت وكاميرا</div><div class="card">دردشة مباشرة</div></div>
+</section>
+<div id="room" hidden>
+<main>
+<div class="row"><input id="url" placeholder="أدخل رابط يوتيوب هنا"><button class="main" id="load">تشغيل</button></div>
+<div class="cams"><div class="cam"><video id="me" autoplay playsinline muted></video><span id="myName"></span></div><div class="cam"><video id="friend" autoplay playsinline></video><span id="friendName">في انتظار صديقك</span></div></div>
+<div id="screen"><div id="player"></div></div>
+<input type="range" id="seek" min="0" max="1000" value="0" aria-label="تقدم الفيديو"><div class="row"><span id="clock" dir="ltr">0:00 / 0:00</span></div>
+<div class="row card"><button id="back" title="ترجيع 10 ثوان" aria-label="ترجيع 10 ثوان"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7l-6 5 6 5zM19 7l-6 5 6 5z"/></svg></button><button class="main" id="play" title="تشغيل أو إيقاف" aria-label="تشغيل أو إيقاف"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM16 5v14M20 5v14"/></svg></button><button id="fwd" title="تقديم 10 ثوان" aria-label="تقديم 10 ثوان"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 7l6 5-6 5zM5 7l6 5-6 5z"/></svg></button><button id="share" title="مشاركة الشاشة" aria-label="مشاركة الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v11H3zM9 20h6M12 16v4"/></svg></button><button id="mic" title="المايك" aria-label="المايك"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3"/></svg></button><button id="cam" title="الكاميرا" aria-label="الكاميرا"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h12v10H3zM15 11l6-3v8l-6-3"/></svg></button><button id="full" title="ملء الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="red" id="leave" title="مغادرة الغرفة" aria-label="مغادرة الغرفة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l5 4-5 4M19 12H9"/></svg></button></div>
+</main>
+<aside><div class="card"><b>غرفة المشاهدة <span id="roomId" dir="ltr"></span></b><p id="status">جارٍ الاتصال…</p><button class="main" id="copy">نسخ رابط الدعوة</button></div>
+<div class="card"><b>الدردشة</b><div id="chat"></div><form class="row" id="form"><input id="text" placeholder="اكتب رسالتك…" maxlength="500"><button class="main">إرسال</button></form></div></aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+const $=id=>document.getElementById(id);
+let peer,conn,call,stream,screenTrack,player,videoId='',room,user,isHost=false,quiet=0;
+const say=t=>$('status').textContent=t, send=d=>conn?.open&&conn.send(d);
+$('code').value=location.hash.slice(1);
+
+async function getMedia(){
+  const tracks=[];
+  for(const kind of ['audio','video']){
+    try{tracks.push(...(await navigator.mediaDevices.getUserMedia({[kind]:true})).getTracks())}
+    catch{ /* بديل صامت أو أسود إذا لم يتوفر الجهاز */
+      if(kind==='audio')tracks.push(new AudioContext().createMediaStreamDestination().stream.getTracks()[0]);
+      else{const c=document.createElement('canvas');c.getContext('2d').fillRect(0,0,c.width,c.height);tracks.push(c.captureStream(1).getTracks()[0])}
+    }
+  }
+  return new MediaStream(tracks);
+}
+$('join').onclick=async()=>{
+  if(!window.YT?.Player||!window.Peer)return alert('الصفحة لم تكتمل، حاول ثانية');
+  $('join').disabled=true;
+  user=$('name').value.trim()||'ضيف';
+  room=$('code').value.replace(/[^\w-]/g,'').toLowerCase()||Math.random().toString(36).slice(2,10);
+  location.hash=room;$('roomId').textContent='#'+room;$('myName').textContent=user;
+  stream=await getMedia();$('me').srcObject=stream;
+  $('lobby').hidden=true;$('room').hidden=false;
+  player=new YT.Player('player',{playerVars:{controls:0,playsinline:1,rel:0},events:{onReady:connect,onStateChange:e=>{if(Date.now()>quiet&&(e.data===1||e.data===2))sync(e.data===1)}}});
+};
+function connect(){
+  const id='watch2-'+room;
+  peer=new Peer(id);
+  peer.on('open',()=>{isHost=true;say('أرسل رابط الدعوة لصديقك');
+    peer.on('connection',c=>{if(conn?.open)return c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),500)});setup(c)});
+    peer.on('call',c=>{if(c.peer!==conn?.peer)return c.close();c.answer(outgoing());wire(c)});
+  });
+  peer.on('error',e=>{
+    if(e.type!=='unavailable-id')return say('مشكلة في الاتصال، أعد تحميل الصفحة');
+    peer=new Peer();
+    peer.on('open',()=>setup(peer.connect(id,{reliable:true})));
+    peer.on('error',()=>say('تعذر الاتصال، أعد تحميل الصفحة'));
+  });
+}
+const outgoing=()=>new MediaStream([stream.getAudioTracks()[0],screenTrack||stream.getVideoTracks()[0]]);
+function setup(c){
+  conn=c;
+  c.on('open',()=>{say('متصلان معاً');send({t:'hello',name:user});if(!isHost)wire(peer.call(c.peer,outgoing()))});
+  c.on('data',d=>{
+    if(d.t==='hello'){$('friendName').textContent=d.name;if(isHost&&videoId)sync(player.getPlayerState()===1)}
+    if(d.t==='sync')apply(d);
+    if(d.t==='chat')message(d.name,d.text);
+    if(d.t==='full'){alert('الغرفة ممتلئة');location.href=location.pathname}
+  });
+  c.on('close',()=>{say('صديقك خرج من الغرفة');$('friend').srcObject=null;$('friendName').textContent='في انتظار صديقك'});
+}
+function wire(c){call=c;c.on('stream',s=>{$('friend').srcObject=s;$('friend').play().catch(()=>say('اضغط على صورة صديقك لتشغيل الصوت'))})}
+
+function sync(playing){if(videoId)send({t:'sync',id:videoId,playing,time:player.getCurrentTime()||0})}
+function apply(v){
+  quiet=Date.now()+1200;
+  if(v.id!==videoId){videoId=v.id;const o={videoId:v.id,startSeconds:v.time};v.playing?player.loadVideoById(o):player.cueVideoById(o)}
+  else{player.seekTo(v.time,true);v.playing?player.playVideo():player.pauseVideo()}
+}
+function control(time,playing){if(!videoId)return;const v={t:'sync',id:videoId,playing,time:Math.max(0,time)};apply(v);send(v)}
+const playing=()=>player.getPlayerState()===1;
+$('load').onclick=()=>{const id=$('url').value.match(/(?:v=|youtu\.be\/|shorts\/|live\/|embed\/)([\w-]{11})/)?.[1];if(!id)return alert('رابط يوتيوب غير صحيح');const v={t:'sync',id,playing:true,time:0};apply(v);send(v)};
+$('play').onclick=()=>control(player.getCurrentTime(),!playing());
+$('back').onclick=()=>control(player.getCurrentTime()-10,playing());
+$('fwd').onclick=()=>control(player.getCurrentTime()+10,playing());
+$('seek').onchange=()=>control(player.getDuration()*$('seek').value/1000,playing());
+const fmt=s=>{s=Math.floor(s||0);const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return(h?h+':':'')+m+':'+String(s%60).padStart(2,'0')};
+setInterval(()=>{if(!videoId)return;const t=player.getCurrentTime()||0,d=player.getDuration()||0;if(d)$('seek').value=t/d*1000;$('clock').textContent=fmt(t)+' / '+fmt(d)},1000);
+
+const toggle=(btn,track)=>{track.enabled=!track.enabled;$(btn).classList.toggle('off',!track.enabled)};
+$('mic').onclick=()=>toggle('mic',stream.getAudioTracks()[0]);
+$('cam').onclick=()=>toggle('cam',stream.getVideoTracks()[0]);
+function swap(track){call?.peerConnection?.getSenders().find(s=>s.track?.kind==='video')?.replaceTrack(track);$('me').srcObject=new MediaStream([track])}
+function stopShare(){screenTrack?.stop();screenTrack=null;swap(stream.getVideoTracks()[0])}
+$('share').onclick=async()=>{
+  if(screenTrack)return stopShare();
+  if(!navigator.mediaDevices.getDisplayMedia)return alert('مشاركة الشاشة غير مدعومة على هذا الجهاز');
+  try{screenTrack=(await navigator.mediaDevices.getDisplayMedia({video:true})).getVideoTracks()[0];screenTrack.onended=stopShare;swap(screenTrack)}catch{}
+};
+document.querySelectorAll('.cam').forEach(el=>el.onclick=()=>{el.classList.toggle('big');el.querySelector('video').play().catch(()=>{})});
+$('full').onclick=()=>$('screen').requestFullscreen?.();
+$('leave').onclick=()=>{peer?.destroy();location.href=location.pathname};
+$('copy').onclick=()=>{const u=location.href;navigator.clipboard.writeText(u).then(()=>say('تم نسخ الرابط'),()=>prompt('انسخ الرابط',u))};
+function message(name,text){const d=document.createElement('div'),s=document.createElement('small');d.className='msg';s.textContent=name+' · '+new Date().toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});d.append(s,text);$('chat').append(d);$('chat').scrollTop=1e9}
+$('form').onsubmit=e=>{e.preventDefault();const text=$('text').value.trim();if(!text)return;if(!conn?.open)return say('انتظر دخول صديقك');send({t:'chat',name:user,text});message(user,text);$('text').value=''};
+</script></body></html>
